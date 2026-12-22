@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080305" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Merry Christmas - LED Dot Matrix & Greeting Card</title>
   <!-- Thư viện tạo mã QR trên Canvas (nhẹ, có phương án dự phòng tự động) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
@@ -10,7 +13,8 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
-      height: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
       background: radial-gradient(circle at 50% 35%, #120709 0%, #050204 55%, #010102 100%);
       color: #f3e3c3;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -18,9 +22,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: none;
+      touch-action: manipulation;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
     }
 
     .stage {
@@ -29,22 +41,24 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       padding: 12px;
       width: 100%;
       max-width: 780px;
+      min-height: 100dvh;
     }
 
     .canvas-wrap {
       position: relative;
-      width: min(92vw, 78vh, 720px);
-      height: min(92vw, 78vh, 720px);
+      width: min(94vw, 76dvh, 720px);
+      height: min(94vw, 76dvh, 720px);
       border-radius: 16px;
       overflow: hidden;
       box-shadow:
-        0 0 65px rgba(255, 165, 65, 0.12),
-        0 0 0 1px rgba(255, 224, 150, 0.12);
+        0 0 65px rgba(255, 165, 65, 0.14),
+        0 0 0 1px rgba(255, 224, 150, 0.14);
       background: #000;
+      flex-shrink: 0;
     }
 
     canvas#c {
@@ -87,6 +101,12 @@
       transform: translateY(-1px);
     }
 
+    .btn:active,
+    .card-btn:active,
+    .gate-cta:active {
+      transform: scale(0.96);
+    }
+
     .btn.active {
       background: rgba(150, 32, 32, 0.72);
       border-color: rgba(255, 215, 110, 0.78);
@@ -110,18 +130,22 @@
 
     /* ================= MÀN CHỜ MỞ QUÀ (MỞ KHÓA ÂM THANH KHI TRÌNH DUYỆT CHẶN AUTOPLAY) ================= */
     .start-gate {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      z-index: 15;
+      z-index: 25;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 16px;
-      padding: 24px;
+      padding:
+        max(24px, env(safe-area-inset-top, 24px))
+        24px
+        max(24px, env(safe-area-inset-bottom, 24px));
       text-align: center;
-      background: radial-gradient(circle at center, rgba(64, 12, 18, 0.92) 0%, rgba(12, 4, 6, 0.96) 100%);
-      backdrop-filter: blur(8px);
+      background: radial-gradient(circle at center, rgba(64, 12, 18, 0.94) 0%, rgba(12, 4, 6, 0.98) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       cursor: pointer;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
@@ -178,15 +202,19 @@
 
     /* ================= THIỆP GIÁNG SINH ================= */
     .card-overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      z-index: 10;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at center, rgba(16, 4, 6, 0.58) 0%, rgba(4, 2, 4, 0.78) 100%);
-      backdrop-filter: blur(5px);
+      padding:
+        max(16px, env(safe-area-inset-top, 16px))
+        16px
+        max(16px, env(safe-area-inset-bottom, 16px));
+      background: radial-gradient(circle at center, rgba(16, 4, 6, 0.62) 0%, rgba(4, 2, 4, 0.82) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.65s ease;
@@ -199,8 +227,12 @@
 
     .xmas-card {
       position: relative;
-      width: min(88%, 430px);
-      padding: 28px 26px 24px;
+      width: min(92vw, 430px);
+      max-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px 24px 22px;
       border-radius: 18px;
       background: linear-gradient(155deg, #691018 0%, #3d080f 52%, #24050a 100%);
       border: 1.5px solid rgba(255, 218, 125, 0.7);
@@ -330,7 +362,8 @@
 
     .card-scroll-window {
       position: relative;
-      height: 152px;
+      width: 100%;
+      height: clamp(135px, 24dvh, 185px);
       overflow: hidden;
       margin-bottom: 10px;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
@@ -448,7 +481,7 @@
       0% { transform: translateY(-10px) translateX(0); opacity: 0; }
       15% { opacity: 0.9; }
       85% { opacity: 0.8; }
-      100% { transform: translateY(520px) translateX(24px); opacity: 0; }
+      100% { transform: translateY(102dvh) translateX(24px); opacity: 0; }
     }
 
     /* ================= MODAL TẠO MÃ QR GỬI TẶNG ================= */
@@ -601,6 +634,181 @@
       gap: 8px;
       margin-top: 6px;
     }
+
+    /* ================= TỐI ƯU GIAO DIỆN ĐIỆN THOẠI (MOBILE RESPONSIVE) ================= */
+    @media (max-width: 600px) {
+      .stage {
+        gap: 16px;
+        padding: 10px 8px 18px;
+      }
+
+      .canvas-wrap {
+        width: min(96vw, calc(100dvh - 145px));
+        height: min(96vw, calc(100dvh - 145px));
+        border-radius: 14px;
+      }
+
+      body.gift-mode .canvas-wrap {
+        width: min(96vw, calc(100dvh - 115px));
+        height: min(96vw, calc(100dvh - 115px));
+      }
+
+      .controls {
+        width: 100%;
+        max-width: 96vw;
+        gap: 8px;
+      }
+
+      .btn {
+        min-height: 42px;
+        padding: 9px 16px;
+        font-size: 13.5px;
+      }
+
+      body.gift-mode #btnReplay {
+        min-height: 46px;
+        padding: 11px 30px;
+        font-size: 15px;
+        font-weight: 500;
+        border-color: rgba(255, 220, 130, 0.55);
+        box-shadow: 0 4px 20px rgba(255, 175, 70, 0.16);
+      }
+
+      .xmas-card {
+        width: min(92vw, 400px);
+        padding: 22px 18px 18px;
+        border-radius: 16px;
+      }
+
+      .card-close {
+        width: 36px;
+        height: 36px;
+        top: 12px;
+        right: 12px;
+        font-size: 18px;
+      }
+
+      .card-badge {
+        width: 44px;
+        height: 44px;
+        font-size: 21px;
+        margin-bottom: 8px;
+      }
+
+      .card-title {
+        font-size: clamp(28px, 8vw, 35px);
+        margin-bottom: 8px;
+      }
+
+      .card-divider {
+        margin-bottom: 10px;
+      }
+
+      .card-scroll-window {
+        height: clamp(140px, 27dvh, 210px);
+      }
+
+      .card-to {
+        font-size: 15px;
+      }
+
+      .card-body {
+        font-size: 14.5px;
+        line-height: 1.74;
+      }
+
+      .card-btn {
+        min-height: 42px;
+        padding: 10px 26px;
+        font-size: 14.5px;
+      }
+
+      .gate-cta {
+        min-height: 48px;
+        padding: 12px 30px;
+        font-size: 15.5px;
+      }
+
+      /* Ngăn iOS Safari tự zoom màn hình khi chạm vào ô nhập liệu */
+      .qr-panel {
+        width: 96vw;
+        max-height: 88dvh;
+        padding: 18px 16px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .qr-field input,
+      .qr-field textarea,
+      .qr-field select {
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+
+      .qr-canvas-holder {
+        min-width: 196px;
+        min-height: 196px;
+      }
+
+      .qr-canvas-holder canvas,
+      .qr-canvas-holder img {
+        width: 180px;
+        height: 180px;
+      }
+
+      .qr-actions .btn {
+        flex: 1 1 130px;
+        justify-content: center;
+      }
+    }
+
+    /* Tối ưu khi xoay ngang điện thoại */
+    @media (max-height: 540px) {
+      .stage {
+        flex-direction: row;
+        gap: 16px;
+        padding: 8px 16px;
+      }
+
+      .canvas-wrap {
+        width: min(88dvh, 62vw);
+        height: min(88dvh, 62vw);
+      }
+
+      .controls {
+        flex-direction: column;
+        max-width: 210px;
+      }
+
+      .xmas-card {
+        padding: 16px 20px 14px;
+      }
+
+      .card-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+
+      .card-title {
+        font-size: 26px;
+        margin-bottom: 6px;
+      }
+
+      .card-divider {
+        margin-bottom: 6px;
+      }
+
+      .card-scroll-window {
+        height: clamp(86px, 24dvh, 128px);
+        margin-bottom: 6px;
+      }
+
+      .card-signature {
+        min-height: 38px;
+        margin-bottom: 8px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -608,45 +816,6 @@
   <div class="stage">
     <div class="canvas-wrap">
       <canvas id="c" width="720" height="720" aria-label="Cảnh lò sưởi và cây thông Noel làm từ các chấm đèn LED"></canvas>
-
-      <!-- Màn mở quà chỉ hiện khi trình duyệt chặn tự phát âm thanh (đảm bảo nhạc phát ngay từ giây 0) -->
-      <div class="start-gate hidden" id="startGate">
-        <div class="gift-icon">🎁</div>
-        <div class="gate-title">Merry Christmas</div>
-        <p class="gate-sub">Bạn nhận được một tấm thiệp Giáng sinh đặc biệt. Chạm để mở quà và nghe nhạc nhé!</p>
-        <button class="gate-cta" type="button">✨ Mở quà Giáng sinh</button>
-      </div>
-
-      <!-- Thiệp chúc mừng hiện ra khi dòng chữ Merry Christmas chạy xong -->
-      <div class="card-overlay" id="cardOverlay" aria-hidden="true">
-        <div class="card-sparkles" id="cardSparkles"></div>
-        <article class="xmas-card" role="dialog" aria-label="Thiệp chúc mừng Giáng sinh">
-          <span class="corner-snow tl">❄</span>
-          <span class="corner-snow bl">✦</span>
-          <span class="corner-snow br">❄</span>
-          <button class="card-close" id="cardClose" type="button" title="Đóng thiệp">✕</button>
-
-          <div class="card-badge">★</div>
-          <div class="card-sub" id="cardSub"></div>
-          <h2 class="card-title" id="cardTitle"></h2>
-          <div class="card-divider">🎄 ❄ 🎄</div>
-          <div class="card-scroll-window" id="cardScrollWindow">
-            <div class="card-scroll-track" id="cardScrollTrack">
-              <p class="card-to" id="cardTo"></p>
-              <p class="card-body" id="cardBody"></p>
-            </div>
-          </div>
-
-          <div class="card-signature" id="cardSignature">
-            <div class="sig-line"></div>
-            <p class="card-from" id="cardFrom"></p>
-          </div>
-
-          <div class="card-actions">
-            <button class="card-btn" id="cardReplay" type="button">↻ Xem lại</button>
-          </div>
-        </article>
-      </div>
     </div>
 
     <!-- Khi người nhận quét mã QR (?view=gift), mặc định ẩn nút cài đặt, chỉ còn nút Xem lại (hoặc thêm Đổi nhạc nếu bật tùy chọn) -->
@@ -659,6 +828,45 @@
       <button class="btn" id="btnReplay" type="button">↻ Xem lại</button>
       <input id="audioFileInput" type="file" accept="audio/*" multiple hidden />
     </div>
+  </div>
+
+  <!-- Màn mở quà toàn màn hình (mở khóa âm thanh khi trình duyệt điện thoại chặn autoplay) -->
+  <div class="start-gate hidden" id="startGate">
+    <div class="gift-icon">🎁</div>
+    <div class="gate-title">Merry Christmas</div>
+    <p class="gate-sub">Bạn nhận được một tấm thiệp Giáng sinh đặc biệt. Chạm để mở quà và nghe nhạc nhé!</p>
+    <button class="gate-cta" type="button">✨ Mở quà Giáng sinh</button>
+  </div>
+
+  <!-- Thiệp chúc mừng toàn màn hình (không bao giờ bị cắt trên màn hình điện thoại nhỏ) -->
+  <div class="card-overlay" id="cardOverlay" aria-hidden="true">
+    <div class="card-sparkles" id="cardSparkles"></div>
+    <article class="xmas-card" role="dialog" aria-label="Thiệp chúc mừng Giáng sinh">
+      <span class="corner-snow tl">❄</span>
+      <span class="corner-snow bl">✦</span>
+      <span class="corner-snow br">❄</span>
+      <button class="card-close" id="cardClose" type="button" title="Đóng thiệp">✕</button>
+
+      <div class="card-badge">★</div>
+      <div class="card-sub" id="cardSub"></div>
+      <h2 class="card-title" id="cardTitle"></h2>
+      <div class="card-divider">🎄 ❄ 🎄</div>
+      <div class="card-scroll-window" id="cardScrollWindow">
+        <div class="card-scroll-track" id="cardScrollTrack">
+          <p class="card-to" id="cardTo"></p>
+          <p class="card-body" id="cardBody"></p>
+        </div>
+      </div>
+
+      <div class="card-signature" id="cardSignature">
+        <div class="sig-line"></div>
+        <p class="card-from" id="cardFrom"></p>
+      </div>
+
+      <div class="card-actions">
+        <button class="card-btn" id="cardReplay" type="button">↻ Xem lại</button>
+      </div>
+    </article>
   </div>
 
   <!-- Modal tạo mã QR chia sẻ (chỉ có ở chế độ người tạo) -->
